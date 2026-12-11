@@ -3,323 +3,411 @@
 // ECOTRACK - MAIN JAVASCRIPT
 // ==========================================
 
-// These are illustrative prototype factors,
-// not verified or official emission factors.
-const EMISSION_FACTORS = {
-    transport: 0.21,  // kg CO2e per km
-    electricity: 0.82, // kg CO2e per kWh
-    food: 2.0,        // kg CO2e per meal
-    waste: 0.5        // kg CO2e per kg of waste
+// 1. MOBILE NAVIGATION
+
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+if (menuBtn && navLinks) {
+  menuBtn.addEventListener("click", () => {
+    navLinks.classList.toggle("open");
+  });
+
+  navLinks.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      navLinks.classList.remove("open");
+    });
+  });
+}
+
+
+// 2. DARK / LIGHT MODE
+
+const themeBtn = document.getElementById("themeBtn");
+
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+
+    const isDark = document.body.classList.contains("dark");
+
+    themeBtn.textContent = isDark ? "☀" : "☾";
+    themeBtn.setAttribute(
+      "aria-label",
+      isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+  });
+}
+
+
+// 3. CALCULATOR CATEGORY TABS
+
+const categories = [
+  "transport",
+  "electricity",
+  "waste",
+  "water",
+  "food"
+];
+
+let activeCategory = "transport";
+
+const categoryTabs = document.querySelectorAll(".tab");
+
+categoryTabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+
+    activeCategory = tab.dataset.category;
+
+    categoryTabs.forEach(item => {
+      item.classList.remove("active");
+    });
+
+    tab.classList.add("active");
+
+    categories.forEach(category => {
+      const field = document.getElementById(category + "Fields");
+
+      if (field) {
+        field.hidden = category !== activeCategory;
+      }
+    });
+
+    updateTip();
+  });
+});
+
+
+// 4. EMISSION FACTORS
+// Simplified educational estimates.
+// Actual factors vary by location and activity.
+
+const FACTORS = {
+  car: 0.21,
+  bus: 0.10,
+  train: 0.08,
+  motorcycle: 0.12,
+  walking: 0,
+  electricity: 0.70,
+  waste: 0.50,
+  water: 0.0003
 };
 
-let emissionChart = null;
-let latestCalculation = null;
 
-// Safely read saved history
-function getHistory() {
-    try {
-        return JSON.parse(localStorage.getItem("ecoTrackHistory")) || [];
-    } catch {
-        return [];
-    }
+// 5. GET INPUT VALUES SAFELY
+
+function getNumber(id) {
+  const element = document.getElementById(id);
+
+  if (!element) return 0;
+
+  const value = Number(element.value);
+
+  if (!Number.isFinite(value) || value < 0) {
+    return 0;
+  }
+
+  return value;
 }
 
-// Save history locally in this browser
-function saveHistory(history) {
-    localStorage.setItem("ecoTrackHistory", JSON.stringify(history));
+
+// 6. CALCULATE CARBON FOOTPRINT
+
+function calculateEmissions() {
+
+  const distance = getNumber("distance");
+
+  const vehicle = document.getElementById("vehicle")?.value || "0.21";
+
+  const electricity = getNumber("electricity");
+  const waste = getNumber("waste");
+  const water = getNumber("water");
+
+  const diet = Number(
+    document.getElementById("diet")?.value || 2.5
+  );
+
+  const emissions = {
+
+    transport:
+      distance * Number(vehicle),
+
+    electricity:
+      electricity * FACTORS.electricity,
+
+    waste:
+      waste * FACTORS.waste,
+
+    water:
+      water * FACTORS.water,
+
+    food:
+      Math.max(0, Number.isFinite(diet) ? diet : 0)
+
+  };
+
+  return emissions;
 }
 
-// Get and validate input values
-function getInputValue(id) {
-    const element = document.getElementById(id);
 
-    if (!element || element.value.trim() === "") {
-        throw new Error("Please fill in all four activity fields.");
-    }
+// 7. CALCULATE TOTAL EMISSIONS
 
-    const value = Number(element.value);
+function getTotal(emissions) {
 
-    if (!Number.isFinite(value) || value < 0) {
-        throw new Error("Please enter valid non-negative numbers.");
-    }
+  return Object.values(emissions).reduce(
+    (total, value) => total + value,
+    0
+  );
 
-    return value;
 }
 
-// Main carbon footprint calculator
-function calculateFootprint() {
-    const message = document.getElementById("calculatorMessage");
 
-    try {
-        const transport = getInputValue("transport");
-        const electricity = getInputValue("electricity");
-        const food = getInputValue("food");
-        const waste = getInputValue("waste");
+// 8. DISPLAY RESULT
 
-        const results = {
-            transport: transport * EMISSION_FACTORS.transport,
-            electricity: electricity * EMISSION_FACTORS.electricity,
-            food: food * EMISSION_FACTORS.food,
-            waste: waste * EMISSION_FACTORS.waste
-        };
+let dailyEmission = 0;
+let emissionData = {};
+let currentPeriod = "daily";
 
-        const total = Object.values(results).reduce(
-            (sum, value) => sum + value, 0
-        );
+const form = document.getElementById("carbonForm");
 
-        latestCalculation = {
-            date: new Date().toLocaleString(),
-            total,
-            results
-        };
+if (form) {
 
-        // Update dashboard values
-        document.getElementById("total").textContent =
-            total.toFixed(2) + " kg";
+  form.addEventListener("submit", event => {
 
-        document.getElementById("transportResult").textContent =
-            results.transport.toFixed(2) + " kg";
+    event.preventDefault();
 
-        document.getElementById("electricityResult").textContent =
-            results.electricity.toFixed(2) + " kg";
+    emissionData = calculateEmissions();
 
-        document.getElementById("foodResult").textContent =
-            results.food.toFixed(2) + " kg";
+    dailyEmission = getTotal(emissionData);
 
-        document.getElementById("wasteResult").textContent =
-            results.waste.toFixed(2) + " kg";
+    updateResult();
+    updateBreakdown();
+    updateTip();
 
-        // Update calculation count
-        const history = getHistory();
-        history.unshift(latestCalculation);
-        saveHistory(history);
+  });
 
-        document.getElementById("calculationCount").textContent =
-            history.length;
-
-        // Update reports and history
-        updateReport();
-        updateHistory();
-        updateChart(results);
-
-        message.textContent =
-            "Calculation completed successfully!";
-
-        message.style.color = "green";
-
-    } catch (error) {
-        message.textContent = error.message;
-        message.style.color = "red";
-    }
 }
 
-// Create or update the chart
-function updateChart(results) {
-    const canvas = document.getElementById("emissionChart");
 
-    if (!canvas || typeof Chart === "undefined") {
-        return;
-    }
+// 9. DAILY / MONTHLY / YEARLY
 
-    if (emissionChart) {
-        emissionChart.destroy();
-    }
+document.querySelectorAll(".period-btn").forEach(button => {
 
-    emissionChart = new Chart(canvas, {
-        type: "doughnut",
+  button.addEventListener("click", () => {
 
-        data: {
-            labels: [
-                "Transport",
-                "Electricity",
-                "Food",
-                "Waste"
-            ],
-
-            datasets: [{
-                data: [
-                    results.transport,
-                    results.electricity,
-                    results.food,
-                    results.waste
-                ],
-                backgroundColor: [
-                    "#31966a",
-                    "#e4b44c",
-                    "#5687c9",
-                    "#a1a1aa"
-                ],
-                borderWidth: 0
-            }]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: "bottom"
-                }
-            }
-        }
-    });
-}
-
-// Save a reduction target
-function saveGoal() {
-    const input = document.getElementById("goalInput");
-    const progress = document.getElementById("goalProgress");
-
-    const goal = Number(input.value);
-
-    if (
-        input.value.trim() === "" ||
-        !Number.isFinite(goal) ||
-        goal < 1 ||
-        goal > 100
-    ) {
-        alert("Enter a target between 1 and 100 percent.");
-        return;
-    }
-
-    localStorage.setItem("ecoTrackGoal", goal);
-
-    // This displays the target, not achieved progress.
-    progress.textContent = goal + "% target";
-
-    alert("Your reduction target has been saved!");
-}
-
-// Update report summary
-function updateReport() {
-    const history = getHistory();
-    const summary = document.getElementById("reportSummary");
-
-    if (!summary) return;
-
-    if (history.length === 0) {
-        summary.textContent = "No calculations available yet.";
-        return;
-    }
-
-    const latest = history[0];
-
-    summary.textContent =
-        "Latest estimated footprint: " +
-        latest.total.toFixed(2) +
-        " kg CO2e. Calculated on " +
-        latest.date;
-}
-
-// Display calculation history
-function updateHistory() {
-    const historyList = document.getElementById("historyList");
-
-    if (!historyList) return;
-
-    const history = getHistory();
-    historyList.replaceChildren();
-
-    if (history.length === 0) {
-        historyList.textContent = "No calculation history yet.";
-        return;
-    }
-
-    history.slice(0, 10).forEach(item => {
-        const entry = document.createElement("li");
-
-        entry.textContent =
-            item.date + " — " +
-            item.total.toFixed(2) + " kg CO2e";
-
-        historyList.appendChild(entry);
-    });
-}
-
-// Download a simple text report
-function downloadReport() {
-    const history = getHistory();
-
-    if (history.length === 0) {
-        alert("Please calculate your footprint first.");
-        return;
-    }
-
-    const latest = history[0];
-
-    const report = `
-ECOTRACK - CARBON FOOTPRINT REPORT
-
-Date: ${latest.date}
-
-Estimated emissions:
-Transport: ${latest.results.transport.toFixed(2)} kg CO2e
-Electricity: ${latest.results.electricity.toFixed(2)} kg CO2e
-Food: ${latest.results.food.toFixed(2)} kg CO2e
-Waste: ${latest.results.waste.toFixed(2)} kg CO2e
-
-Total: ${latest.total.toFixed(2)} kg CO2e
-
-Note: This prototype uses illustrative emission
-factors. Results are estimates, not verified
-environmental measurements.
-`;
-
-    const blob = new Blob([report], {
-        type: "text/plain"
+    document.querySelectorAll(".period-btn").forEach(item => {
+      item.classList.remove("active");
     });
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    button.classList.add("active");
 
-    link.href = url;
-    link.download = "EcoTrack-Report.txt";
-    link.click();
+    currentPeriod = button.dataset.period;
 
-    URL.revokeObjectURL(url);
+    updateResult();
+
+  });
+
+});
+
+
+function updateResult() {
+
+  const resultNumber = document.getElementById("resultNumber");
+  const resultStatus = document.getElementById("resultStatus");
+  const resultMessage = document.getElementById("resultMessage");
+
+  if (!resultNumber) return;
+
+  let multiplier = 1;
+
+  if (currentPeriod === "monthly") {
+    multiplier = 30;
+  }
+
+  if (currentPeriod === "yearly") {
+    multiplier = 365;
+  }
+
+  const total = dailyEmission * multiplier;
+
+  resultNumber.textContent = total.toFixed(2);
+
+  const unit = document.querySelector(".result-unit");
+
+  if (unit) {
+
+    const units = {
+      daily: "kg CO₂e / day",
+      monthly: "kg CO₂e / month",
+      yearly: "kg CO₂e / year"
+    };
+
+    unit.textContent = units[currentPeriod];
+
+  }
+
+  if (resultStatus) {
+
+    if (dailyEmission === 0) {
+      resultStatus.textContent = "🌱 No emissions recorded";
+    } else {
+      resultStatus.textContent = "🌿 Calculation completed";
+    }
+
+  }
+
+  if (resultMessage) {
+
+    resultMessage.textContent =
+      "Your estimated carbon footprint is " +
+      total.toFixed(2) +
+      " kg CO₂e for the selected period.";
+
+  }
+
 }
 
-// Temporary profile buttons.
-// Firebase Authentication will be connected later.
-function showLoginMessage() {
-    alert("Firebase login will be connected in the next stage.");
+
+// 10. DYNAMIC EMISSION BREAKDOWN
+
+function updateBreakdown() {
+
+  const donut = document.querySelector(".donut");
+
+  const legendItems = document.querySelectorAll(".legend-item");
+
+  const values = [
+    emissionData.transport || 0,
+    emissionData.electricity || 0,
+    emissionData.food || 0,
+    (emissionData.waste || 0) + (emissionData.water || 0)
+  ];
+
+  const total = values.reduce((sum, value) => sum + value, 0);
+
+  const colors = [
+    "#47783c",
+    "#91b76d",
+    "#b7d295",
+    "#dce9c9"
+  ];
+
+  const names = [
+    "Transport",
+    "Electricity",
+    "Food",
+    "Other"
+  ];
+
+  let percentages = values.map(value =>
+    total > 0 ? (value / total) * 100 : 0
+  );
+
+  if (donut) {
+
+    if (total === 0) {
+
+      donut.style.background = "#dce9c9";
+
+    } else {
+
+      let start = 0;
+
+      const gradients = percentages.map((percentage, index) => {
+
+        const end = start + percentage;
+
+        const section =
+          `${colors[index]} ${start}% ${end}%`;
+
+        start = end;
+
+        return section;
+
+      });
+
+      donut.style.background =
+        `conic-gradient(${gradients.join(",")})`;
+
+    }
+
+  }
+
+  legendItems.forEach((item, index) => {
+
+    const value = values[index] || 0;
+    const percentage = percentages[index] || 0;
+
+    const label = item.querySelector(".legend-name");
+    const amount = item.querySelector("span:last-child");
+
+    if (label) {
+
+      label.innerHTML = "";
+
+      const dot = document.createElement("span");
+
+      dot.className = "dot";
+      dot.style.background = colors[index];
+
+      label.append(dot, document.createTextNode(names[index]));
+
+    }
+
+    if (amount) {
+      amount.textContent = percentage.toFixed(1) + "%";
+      amount.title = value.toFixed(2) + " kg CO₂e/day";
+    }
+
+  });
+
 }
 
-// Set up dashboard when page loads
-document.addEventListener("DOMContentLoaded", function () {
 
-    updateHistory();
-    updateReport();
+// 11. PERSONALIZED ECO TIPS
 
-    // Restore saved goal
-    const savedGoal = localStorage.getItem("ecoTrackGoal");
+const tips = {
 
-    if (savedGoal) {
-        document.getElementById("goalProgress").textContent =
-            savedGoal + "% target";
-    }
+  transport:
+    "🚲 Try cycling, walking or public transport to reduce transport emissions.",
 
-    // Connect goal button
-    const goalButton = document.getElementById("saveGoal");
+  electricity:
+    "💡 Switch off unused lights and use energy-efficient appliances.",
 
-    if (goalButton) {
-        goalButton.addEventListener("click", saveGoal);
-    }
+  waste:
+    "♻️ Separate recyclable waste and avoid unnecessary packaging.",
 
-    // Connect report button
-    const reportButton = document.getElementById("downloadReport");
+  water:
+    "💧 Save water by fixing leaks and using only what you need.",
 
-    if (reportButton) {
-        reportButton.addEventListener("click", downloadReport);
-    }
+  food:
+    "🥗 Try more plant-based meals and avoid food wastage."
 
-    // Connect profile buttons
-    ["profileButton", "loginButton"].forEach(id => {
-        const button = document.getElementById(id);
+};
 
-        if (button) {
-            button.addEventListener("click", showLoginMessage);
-        }
-    });
+
+function updateTip() {
+
+  const tipText = document.getElementById("tipText");
+
+  if (tipText) {
+    tipText.textContent = tips[activeCategory];
+  }
+
+}
+
+
+// 12. INITIALIZE WEBSITE
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  updateTip();
+
+  // Keep calculator result at zero until first calculation.
+  const result = document.getElementById("resultNumber");
+
+  if (result) {
+    result.textContent = "0.00";
+  }
 
 });
