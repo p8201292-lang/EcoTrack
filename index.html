@@ -89,16 +89,97 @@
   </div>
 </section>
 
-<section class="calculator-section" id="calculator">
-  <span class="tag">YOUR SUSTAINABILITY JOURNEY</span>
-  <h2>Calculate Your <span>Carbon Footprint</span></h2>
-  <p>Discover how your everyday activities affect the planet.</p>
 
-  <div class="calculator-box">
-    <p>Our interactive calculator is coming next!</p>
-    <a href="#calculator" class="primary-btn">Start Your Journey →</a>
+<section class="calculator-section" id="calculator">
+
+  <span class="tag">YOUR SUSTAINABILITY JOURNEY</span>
+
+  <h2>Calculate Your <span>Carbon Footprint</span></h2>
+
+  <p>Discover the environmental impact of your everyday lifestyle.</p>
+
+  <div class="calculator-container">
+
+    <form id="carbonForm">
+
+      <div class="form-grid">
+
+        <!-- ELECTRICITY -->
+        <div class="form-group">
+          <label for="electricity">⚡ Monthly Electricity (kWh)</label>
+          <input type="number" id="electricity"
+            min="0" step="any" placeholder="e.g. 150" required>
+        </div>
+
+        <!-- TRANSPORT -->
+        <div class="form-group">
+          <label for="transport">🚗 Transport Mode</label>
+          <select id="transport" required>
+            <option value="0">Select transport</option>
+            <option value="0.21">Car / Petrol</option>
+            <option value="0.12">Motorcycle</option>
+            <option value="0.04">Bus</option>
+            <option value="0.03">Train</option>
+            <option value="0">Walking / Cycling</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="distance">🛣️ Monthly Distance (km)</label>
+          <input type="number" id="distance"
+            min="0" step="any" placeholder="e.g. 200" required>
+        </div>
+
+        <!-- WATER -->
+        <div class="form-group">
+          <label for="water">💧 Daily Water Usage (litres)</label>
+          <input type="number" id="water"
+            min="0" step="any" placeholder="e.g. 100" required>
+        </div>
+
+        <!-- WASTE -->
+        <div class="form-group">
+          <label for="waste">🗑️ Weekly Waste (kg)</label>
+          <input type="number" id="waste"
+            min="0" step="any" placeholder="e.g. 5" required>
+        </div>
+
+        <!-- FOOD -->
+        <div class="form-group">
+          <label for="food">🍃 Food Habit</label>
+          <select id="food" required>
+            <option value="">Select food habit</option>
+            <option value="150">Mostly Plant-Based</option>
+            <option value="250">Mixed Diet</option>
+            <option value="350">Meat-Heavy Diet</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button type="submit" class="calculate-btn">
+        Calculate My Footprint →
+      </button>
+
+    </form>
+
+    <!-- RESULT -->
+    <div id="result" class="result-box" aria-live="polite">
+      <div class="result-icon">🌍</div>
+      <h3>Your Carbon Footprint</h3>
+      <p>Complete the form to discover your estimated impact.</p>
+    </div>
+
   </div>
+
+  <p class="calculator-note">
+    Note: Results are approximate educational estimates,
+    not an official carbon audit. Emission factors may vary
+    by location, energy source and lifestyle.
+  </p>
+
 </section>
+
 
 <section class="about" id="about">
   <h2>A Greener Tomorrow Starts Today.</h2>
