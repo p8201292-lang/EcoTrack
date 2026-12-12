@@ -1,17 +1,24 @@
 
-/* ==============================
-   ECOTRACK - GLOBAL DESIGN
-================================ */
+/* ==========================================
+   ECOTRACK - COMPLETE STYLESHEET
+   Theme: Sage Green + Cream
+========================================== */
+
+/* 1. ROOT VARIABLES */
 
 :root {
   --cream: #f8f7ef;
   --white: #ffffff;
   --sage: #dce8d5;
+  --light-green: #eaf0e5;
   --green: #426b50;
   --dark-green: #203d2c;
   --text: #263c2d;
   --muted: #718071;
+  --border: #e5e9df;
 }
+
+/* 2. GLOBAL RESET */
 
 * {
   margin: 0;
@@ -24,6 +31,7 @@ body {
   font-family: 'DM Sans', sans-serif;
   background: var(--cream);
   color: var(--text);
+  overflow-x: hidden;
 }
 
 a {
@@ -31,7 +39,13 @@ a {
   color: inherit;
 }
 
-/* NAVBAR */
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* 3. NAVIGATION BAR */
 
 .navbar {
   width: 100%;
@@ -43,7 +57,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 100;
-  border-bottom: 1px solid #e8e9df;
+  border-bottom: 1px solid var(--border);
 }
 
 .logo {
@@ -63,8 +77,10 @@ a {
   transition: 0.3s;
 }
 
-.navbar nav a:hover {
+.navbar nav a:hover,
+.navbar nav a.active-link {
   color: var(--green);
+  font-weight: 700;
 }
 
 .nav-btn {
@@ -73,9 +89,14 @@ a {
   padding: 12px 22px;
   border-radius: 30px;
   font-size: 13px;
+  transition: 0.3s;
 }
 
-/* HERO SECTION */
+.nav-btn:hover {
+  background: var(--green);
+}
+
+/* 4. HERO SECTION */
 
 .hero {
   min-height: 610px;
@@ -152,7 +173,7 @@ a {
   font-size: 13px;
 }
 
-/* HERO IMAGE */
+/* 5. HERO IMAGE */
 
 .hero-image {
   position: relative;
@@ -165,6 +186,11 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.8s ease;
+}
+
+.hero-image:hover img {
+  transform: scale(1.05);
 }
 
 .image-card {
@@ -172,7 +198,7 @@ a {
   bottom: 22px;
   left: 22px;
   right: 22px;
-  background: rgba(248,247,239,0.94);
+  background: rgba(248, 247, 239, 0.94);
   padding: 24px;
   border-radius: 15px;
 }
@@ -190,7 +216,7 @@ a {
   color: var(--dark-green);
 }
 
-/* STATISTICS */
+/* 6. STATISTICS CARDS */
 
 .stats {
   padding: 35px 8% 80px;
@@ -200,9 +226,9 @@ a {
 }
 
 .stat-card {
-  background: white;
+  background: var(--white);
   padding: 32px;
-  border: 1px solid #e9ebdf;
+  border: 1px solid var(--border);
   border-radius: 18px;
   transition: 0.3s;
 }
@@ -227,44 +253,218 @@ a {
   font-size: 14px;
 }
 
-/* CALCULATOR SECTION */
+/* 7. CALCULATOR SECTION */
 
 .calculator-section {
   text-align: center;
   padding: 100px 8%;
-  background: #eaf0e5;
+  background: var(--light-green);
 }
 
-.calculator-section h2 {
+.calculator-section > h2 {
   font-family: 'Playfair Display', serif;
   font-size: clamp(32px, 4vw, 48px);
   margin: 25px 0 15px;
   color: var(--dark-green);
 }
 
-.calculator-section h2 span {
+.calculator-section > h2 span {
   color: #78956f;
 }
 
 .calculator-section > p {
   color: var(--muted);
+  line-height: 1.8;
 }
 
-.calculator-box {
-  max-width: 650px;
+/* 8. CALCULATOR CONTAINER */
+
+.calculator-container {
+  max-width: 900px;
   margin: 45px auto 0;
-  background: white;
-  padding: 55px 25px;
-  border-radius: 22px;
-  box-shadow: 0 10px 40px #203d2c0c;
+  background: var(--white);
+  padding: 40px;
+  border-radius: 24px;
+  box-shadow: 0 15px 45px rgba(32, 61, 44, 0.08);
+  text-align: left;
 }
 
-.calculator-box p {
-  margin-bottom: 25px;
+/* 9. FORM GRID */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark-green);
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #dfe7dc;
+  border-radius: 12px;
+  background: #f9faf6;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px #426b5015;
+}
+
+/* 10. CALCULATE BUTTON */
+
+.calculate-btn {
+  width: 100%;
+  margin-top: 30px;
+  padding: 17px;
+  border: none;
+  border-radius: 30px;
+  background: var(--dark-green);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.calculate-btn:hover {
+  background: #527b5e;
+  transform: translateY(-3px);
+}
+
+/* 11. RESULT CARD */
+
+.result-box {
+  margin-top: 30px;
+  padding: 30px;
+  border-radius: 18px;
+  background: #edf3e9;
+  text-align: center;
+}
+
+.result-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.result-box h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+  color: var(--dark-green);
+  margin-bottom: 12px;
+}
+
+.result-box p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.result-box .result-number {
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--green);
+  margin: 15px 0;
+}
+
+/* 12. EMISSION BREAKDOWN */
+
+.breakdown-section {
+  margin-top: 35px;
+  text-align: left;
+}
+
+.breakdown-section h3 {
+  margin-bottom: 22px;
+}
+
+.breakdown-item {
+  margin-bottom: 22px;
+}
+
+.breakdown-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--dark-green);
+  font-size: 14px;
+}
+
+.progress-track {
+  height: 10px;
+  background: var(--sage);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #527b5e;
+  border-radius: 20px;
+  transition: width 0.8s ease;
+}
+
+.breakdown-item small {
+  display: block;
+  margin-top: 7px;
   color: var(--muted);
 }
 
-/* ABOUT */
+/* 13. PERSONALIZED SUGGESTIONS */
+
+.suggestion-card {
+  background: var(--cream);
+  padding: 25px;
+  border-radius: 16px;
+  margin-top: 30px;
+  text-align: left;
+  border-left: 4px solid var(--green);
+}
+
+.suggestion-card h3 {
+  color: var(--dark-green);
+  margin-bottom: 12px;
+}
+
+.suggestion-card p {
+  margin-bottom: 10px;
+  line-height: 1.7;
+}
+
+/* 14. CALCULATOR DISCLAIMER */
+
+.calculator-note {
+  max-width: 750px;
+  margin: 20px auto 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.result-disclaimer {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 15. ABOUT SECTION */
 
 .about {
   padding: 100px 15%;
@@ -285,7 +485,7 @@ a {
   margin: auto;
 }
 
-/* FOOTER */
+/* 16. FOOTER */
 
 footer {
   background: var(--dark-green);
@@ -306,7 +506,20 @@ footer p {
   color: #d1dfd1;
 }
 
-/* MOBILE RESPONSIVENESS */
+/* 17. SCROLL REVEAL ANIMATIONS */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 18. TABLET RESPONSIVENESS */
 
 @media (max-width: 850px) {
 
@@ -341,7 +554,9 @@ footer p {
   }
 }
 
-@media (max-width: 550px) {
+/* 19. MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
 
   .navbar {
     flex-wrap: wrap;
@@ -369,6 +584,22 @@ footer p {
     padding: 75px 6%;
   }
 
+  .calculator-container {
+    padding: 22px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .result-box {
+    padding: 22px;
+  }
+
+  .breakdown-heading {
+    font-size: 12px;
+  }
+
   .about {
     padding: 75px 8%;
   }
@@ -379,39 +610,10 @@ footer p {
   }
 }
 
-/* SCROLL REVEAL ANIMATIONS */
-
-.reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
-}
-
-.reveal.active {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ACTIVE NAVIGATION */
-
-.navbar nav a.active-link {
-  color: var(--green);
-  font-weight: 700;
-}
-
-/* IMAGE HOVER */
-
-.hero-image img {
-  transition: transform 0.8s ease;
-}
-
-.hero-image:hover img {
-  transform: scale(1.05);
-}
-
-/* ACCESSIBILITY */
+/* 20. ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -423,134 +625,5 @@ footer p {
   .reveal {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* =================================
-   ECOTRACK CARBON CALCULATOR
-================================= */
-
-.calculator-container {
-  max-width: 900px;
-  margin: 45px auto 0;
-  background: #fff;
-  padding: 40px;
-  border-radius: 24px;
-  box-shadow: 0 15px 45px rgba(32, 61, 44, 0.08);
-  text-align: left;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.form-group label {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--dark-green);
-}
-
-.form-group input,
-.form-group select {
-  width: 100%;
-  padding: 16px;
-  border: 1px solid #dfe7dc;
-  border-radius: 12px;
-  background: #f9faf6;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-  transition: 0.3s;
-}
-
-.form-group input:focus,
-.form-group select:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px #426b5015;
-}
-
-.calculate-btn {
-  width: 100%;
-  margin-top: 30px;
-  padding: 17px;
-  border: none;
-  border-radius: 30px;
-  background: var(--dark-green);
-  color: white;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.calculate-btn:hover {
-  background: #527b5e;
-  transform: translateY(-3px);
-}
-
-/* RESULT CARD */
-
-.result-box {
-  margin-top: 30px;
-  padding: 30px;
-  border-radius: 18px;
-  background: #edf3e9;
-  text-align: center;
-}
-
-.result-icon {
-  font-size: 42px;
-  margin-bottom: 12px;
-}
-
-.result-box h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 27px;
-  color: var(--dark-green);
-  margin-bottom: 12px;
-}
-
-.result-box p {
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-.result-box .result-number {
-  font-size: 42px;
-  font-weight: 700;
-  color: var(--green);
-  margin: 15px 0;
-}
-
-.calculator-note {
-  max-width: 750px;
-  margin: 20px auto 0;
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--muted);
-}
-
-/* MOBILE CALCULATOR */
-
-@media (max-width: 600px) {
-  .calculator-container {
-    padding: 22px;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .result-box {
-    padding: 22px;
   }
 }
